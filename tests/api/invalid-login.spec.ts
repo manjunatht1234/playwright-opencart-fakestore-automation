@@ -7,7 +7,7 @@ dotenv.config();
 test.describe('FakeStore Authentication API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
 
-  test('POST - Invalid Login @master @regression @api', async ({ request }) => {
+  test('POST - Invalid Login @e2e @api', async ({ request }) => {
     const response = await request.post(`${BASE_URL}${Routes.AUTH_LOGIN}`, {
       data: {
         username: 'invalid_user',

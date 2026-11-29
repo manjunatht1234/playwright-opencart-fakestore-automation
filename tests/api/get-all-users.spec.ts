@@ -7,7 +7,7 @@ dotenv.config();
 test.describe('FakeStore Users API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
 
-  test('GET - All Users @master @sanity @api', async ({ request }) => {
+  test('GET - All Users @e2e @api', async ({ request }) => {
     const response = await request.get(`${BASE_URL}${Routes.GET_ALL_USERS}`);
 
     expect(response.status(), 'Getting all users should return HTTP 200.').toBe(200);

@@ -9,7 +9,7 @@ test.describe('FakeStore Authentication API Tests', () => {
   const USERNAME = process.env.FAKESTORE_USERNAME || envFile.USERNAME;
   const PASSWORD = process.env.FAKESTORE_PASSWORD || envFile.PASSWORD;
 
-  test('POST - Successful Login @master @sanity @api', async ({ request }) => {
+  test('POST - Successful Login @e2e @api', async ({ request }) => {
     if (!USERNAME || !PASSWORD) {
       throw new Error('USERNAME and PASSWORD must be set in the environment.');
     }

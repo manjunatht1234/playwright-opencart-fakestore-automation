@@ -8,7 +8,7 @@ test.describe('FakeStore Users API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
   const USER_ID = Number(process.env.USER_ID ?? 1);
 
-  test('DELETE - Delete User @master @regression @api', async ({ request }) => {
+  test('DELETE - Delete User @e2e @api', async ({ request }) => {
     if (!Number.isInteger(USER_ID) || USER_ID <= 0) {
       throw new Error('USER_ID must be a positive integer.');
     }

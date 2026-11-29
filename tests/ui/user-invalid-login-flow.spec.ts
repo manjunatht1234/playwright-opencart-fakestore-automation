@@ -1,7 +1,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { RandomDataUtil } from '../../utils/dataGenerator';
 
-test('Invalid Login Flow @master @sanity @regression @web', async ({
+test('Invalid Login Flow @e2e @web', async ({
   homePage,
   loginPage,
   myAccountPage,

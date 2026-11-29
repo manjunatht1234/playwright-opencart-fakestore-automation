@@ -8,7 +8,7 @@ dotenv.config();
 test.describe('FakeStore Users API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
 
-  test('POST - Create User @master @regression @api', async ({ request }) => {
+  test('POST - Create User @e2e @api', async ({ request }) => {
     const userPayload = RandomDataUtil.generateUserPayload();
     const response = await request.post(`${BASE_URL}${Routes.CREATE_USER}`, {
       data: userPayload,

@@ -13,13 +13,9 @@ on:
         description: "Select test suite"
         type: choice
         options:
-          - test:master
-          - test:sanity
-          - test:regression
           - test:e2e
           - test:api
           - test:web
-          - test:datadriven
         default: "test:e2e"
       browser:
         description: "Select browser"
