@@ -9,7 +9,7 @@ Pipeline Stages:
 3. Install Playwright Browsers & Dependencies: Installs Playwright browsers and copies the .env.example file to .env if it doesn't exist.
 4. Run Playwright Tests: Executes the selected Playwright test suite with the specified browser and mode (headless or headed).
 5. Post Actions: Archives Playwright HTML and Allure results, publishes both reports, and cleans up allure-results on success.
-6. Email Notification: Sends an email notification with the build status and links to the reports.
+6. Email Notification: Sends an email notification with the build status and links to the reports.(Note: Currently, the email notification is not configured, infuture it will be implemented to send emails to the specified recipients.)
 7. Parameters: Allows users to select the test suite, browser, and mode for the test execution.
 
 */
@@ -94,7 +94,8 @@ pipeline {
         reportFiles: 'index.html',
         reportName: 'Playwright HTML Report'
       ])
-      emailext(
+      // Email notification configuration (currently commented out, it will be implemented in the future)
+     /* emailext(
         subject: "Jenkins Build: ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
         body: """
             <h2>Playwright Test Execution Report</h2>
@@ -112,7 +113,7 @@ pipeline {
         from: "SENDER_EMAIL_ADDRESS", //Replace with the sender's email address
         replyTo: "RECIVER_EMAIL_ADDRESS",  //Replace with the recipient's email address
         mimeType: "text/html" //Defines the format of the email body. text/html allows HTML formatting (tables, colors, bold text, links, etc.).
-      )
+      )*/
     }
     success {
       script {
