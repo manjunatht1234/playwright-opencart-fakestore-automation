@@ -16,18 +16,14 @@ on:
           - test:master
           - test:sanity
           - test:regression
-          - test:e2e
           - test:api
           - test:web
-          - test:datadriven
-        default: "test:e2e"
+        default: "test:master"
       browser:
         description: "Select browser"
         type: choice
         options:
           - chromium
-          - firefox
-          - webkit
         default: "chromium"
       mode:
         description: "Run mode"
@@ -62,7 +58,7 @@ jobs:
 
       - name: 🧪 Run Playwright Tests
         run: |
-          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+          $suite = "${{ github.event.inputs.test_suite || 'test:master' }}"
           $browser = "${{ github.event.inputs.browser || 'chromium' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
           $tag = $suite -replace 'test:', ''

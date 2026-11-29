@@ -260,7 +260,7 @@ test('User registration test @master @sanity @regression @web', async (...) => {
 test('GET - All Users @master @sanity @api', async (...) => { ... });
 ```
 
-The package also defines `test:e2e` and `test:datadriven` scripts, but no current test spec uses those tags.
+The package also defines `test:e2e` and `test:datadriven` scripts, but no current test spec uses those tags. The GitHub Actions workflow defaults to `test:master` and only offers suites with matching tests.
 
 ---
 
