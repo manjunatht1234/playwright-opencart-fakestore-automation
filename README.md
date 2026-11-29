@@ -505,11 +505,12 @@ npx playwright show-report reports
 # Generate and open the Allure report
 allure generate allure-results --clean -o allure-report
 allure open allure-report
-<img width="917" height="502" alt="image" src="https://github.com/user-attachments/assets/12a2b5af-36b0-4389-9ed3-d04b3114cef3" />
-
 ```
 
 The Allure CLI must be installed separately; it is not included in the project dependencies. Jenkins uses its Allure integration to publish results from `allure-results/`.
+
+<img width="920" height="503" alt="image" src="https://github.com/user-attachments/assets/573ba151-364e-4d53-bb14-7add4a43122e" />
+
 
 ---
 
