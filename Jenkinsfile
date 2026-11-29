@@ -23,7 +23,7 @@ pipeline {
   parameters {
     choice(
       name: 'TEST_SUITE',
-      choices: ['test:e2e', 'test:master', 'test:sanity', 'test:regression', 'test:api', 'test:web', 'test:datadriven'],
+      choices: ['test:e2e', 'test:api', 'test:web'],
       description: 'Select the test suite to run'
     )
     choice(
@@ -54,7 +54,7 @@ pipeline {
     }
     stage('🤖 Install Playwright Browsers & Dependencies') {
       steps {
-        powershell 'npx playwright install --with-deps'
+        powershell 'npx playwright install'
         powershell 'Copy-Item .env.example .env -ErrorAction SilentlyContinue'
       }
     }
@@ -63,9 +63,21 @@ pipeline {
       steps {
         script {
           def suite = params.TEST_SUITE
-          def browserFlag = "--project=${params.BROWSER}"
-          def modeFlag = params.MODE == 'headed' ? '--headed' : ''
-          powershell "npm run ${suite} -- ${browserFlag} ${modeFlag}"
+          def testArgs = []
+          if (suite != 'test:api') {
+            testArgs << "--project=${params.BROWSER}"
+            if (suite == 'test:e2e') {
+              testArgs << '--project=api'
+            }
+            if (params.MODE == 'headed') {
+              testArgs << '--headed'
+            }
+          }
+          def command = "npm run ${suite}"
+          if (testArgs) {
+            command += " -- ${testArgs.join(' ')}"
+          }
+          powershell command
         }
       }
     }

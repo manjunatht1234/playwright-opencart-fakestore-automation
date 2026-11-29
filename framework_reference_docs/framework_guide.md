@@ -482,21 +482,15 @@ Requirements:
 
 **Manually**
 
-> **Why this matters:** Custom npm scripts let you or your CI pipeline run a specific group of tests — such as only `@sanity` tests — with one short command instead of typing the full Playwright command every time.
+> **Why this matters:** Custom npm scripts let you or your CI pipeline run the UI, API, or combined test suite with one short command.
 
-Update `package.json` to add the following custom scripts for running tagged test suites:
+The current `package.json` defines these scripts:
 
 ```json
 "scripts": {
-    "test:api": "playwright test --grep @api",
+    "test:api": "playwright test --project=api --grep @api",
     "test:web": "playwright test --grep @web",
-    "test:master": "playwright test --grep @master",
-    "test:sanity": "playwright test --grep @sanity",
-    "test:regression": "playwright test --grep @regression",
-    "test:e2e": "playwright test --grep @e2e",
-    "test:datadriven": "playwright test --grep @datadriven",
-    "test:master:headed": "playwright test --grep @sanity --headed",
-    "test:sanity:debug": "playwright test --grep @sanity --debug"
+    "test:e2e": "playwright test --grep @e2e"
 }
 ```
 
@@ -506,18 +500,14 @@ Update `package.json` to add the following custom scripts for running tagged tes
 | ---------------------------- | --------------------------------------------- |
 | `npm run test:api`           | Run tests tagged with `@api`                  |
 | `npm run test:web`           | Run tests tagged with `@web`                  |
-| `npm run test:master`        | Run tests tagged with `@master`               |
-| `npm run test:sanity`        | Run tests tagged with `@sanity`               |
-| `npm run test:regression`    | Run tests tagged with `@regression`           |
 | `npm run test:e2e`           | Run tests tagged with `@e2e`                  |
-| `npm run test:datadriven`    | Run tests tagged with `@datadriven`           |
-| `npm run test:master:headed` | Run tests taggedwith `@master` in headed mode |
-| `npm run test:sanity:debug`  | Run tests tagged with `@sanity` in debug mode |
+| `npm run test:web`           | Run UI tests tagged with `@web`               |
+| `npm run test:api`           | Run API tests tagged with `@api`              |
 
 ## Run the Tests
 
 ```bash
-npm run test:master
+npm run test:e2e
 ```
 
 ## Generate and View the Playwright HTML Report
@@ -596,99 +586,11 @@ Commit message,Branch,Push result (Successful or Failed or No changes to push)
 
 > **Why this matters:** A GitHub Actions workflow automatically runs your tests, for example on every push or pull request, and stores the resulting reports without anyone needing to run them manually.
 
-This project uses a Windows x64 self-hosted runner because FakeStoreAPI returns HTTP 403 to GitHub-hosted runners. Register a runner in the repository's **Settings → Actions → Runners** page, ensure it has the `self-hosted`, `windows`, and `x64` labels, and keep it online for jobs to run. Since self-hosted runners can execute repository code, fork pull requests are skipped to protect the runner from untrusted changes.
+The current workflow uses `ubuntu-latest` and runs only UI tests tagged `@web`. GitHub-hosted runners receive HTTP 403 from FakeStoreAPI, so run API tests separately on a machine that can access that service. Pushes and pull requests default to Chromium in headless mode; manual runs can select a browser and headed mode.
 
 ## `.github\workflows\playwright.yml`
 
-```text
-#To run manually: go to your repo → Actions → Playwright Tests → Run workflow → choose your parameters → Run.
-
-name: 🎭 Playwright Tests
-
-on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
-  workflow_dispatch:
-    inputs:
-      test_suite:
-        description: "Select test suite"
-        type: choice
-        options:
-          - test:master
-          - test:sanity
-          - test:regression
-          - test:api
-          - test:web
-        default: "test:master"
-      browser:
-        description: "Select browser"
-        type: choice
-        options:
-          - chromium
-        default: "chromium"
-      mode:
-        description: "Run mode"
-        type: choice
-        options:
-          - headless
-          - headed
-        default: "headless"
-
-jobs:
-  test:
-    timeout-minutes: 60
-    runs-on: [self-hosted, windows, x64]
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-
-    steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: 🟢 Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-
-      - name: 📦 Install Dependencies
-        run: npm ci
-
-      - name: 🎭 Install Playwright Browsers
-        run: npx playwright install --with-deps
-
-      - name: ⚙️ Create .env File
-        run: Copy-Item .env.example .env
-
-      - name: 🧪 Run Playwright Tests
-        run: |
-          $suite = "${{ github.event.inputs.test_suite || 'test:master' }}"
-          $browser = "${{ github.event.inputs.browser || 'chromium' }}"
-          $mode = "${{ github.event.inputs.mode || 'headless' }}"
-          $tag = $suite -replace 'test:', ''
-          $browserFlag = "--project=$browser"
-          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
-          npx playwright test --grep "@$tag" $browserFlag $modeFlag --reporter=dot --output=test-results
-        env:
-          CI: "1"
-
-      - name: 📊 Upload Playwright HTML Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: reports/
-          retention-days: 30
-
-      - name: 📈 Upload Allure Results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: allure-results
-          path: allure-results/
-          retention-days: 30
-
-```
+The workflow source is [`.github/workflows/playwright.yml`](../.github/workflows/playwright.yml); keep that file as the canonical configuration rather than copying an example into this guide.
 
 ---
 
@@ -716,103 +618,7 @@ jobs:
 
 ### `Jenkinsfile (Windows)`
 
-```
-pipeline {
-  agent any
-  tools {
-    git 'Default'
-  }
-  options { timestamps() }
-  parameters {
-    choice(
-      name: 'TEST_SUITE',
-      choices: ['test:master', 'test:sanity', 'test:regression', 'test:e2e', 'test:api', 'test:web', 'test:datadriven'],
-      description: 'Select the test suite to run'
-    )
-    choice(
-      name: 'BROWSER',
-      choices: ['chromium', 'firefox', 'webkit'],
-      description: 'Select the browser for tests'
-    )
-    choice(
-      name: 'MODE',
-      choices: ['headless', 'headed'],
-      description: 'Run tests in headless or headed mode'
-    )
-  }
-  environment {
-    NODE_ENV = 'test'
-    CI = '1'
-  }
-  stages {
-    stage('🔄 Checkout') {
-      steps {
-        checkout scm
-      }
-    }
-    stage('📦 Install Dependencies') {
-      steps {
-         powershell 'npm ci'
-      }
-    }
-    stage('🤖 Install Playwright Browsers & Dependencies') {
-      steps {
-        powershell 'npx playwright install --with-deps'
-        powershell 'Copy-Item .env.example .env -ErrorAction SilentlyContinue'
-      }
-    }
-
-    stage('▶️ Run Playwright Tests') {
-      steps {
-        script {
-          def suite = params.TEST_SUITE
-          def browserFlag = "--project=${params.BROWSER}"
-          def modeFlag = params.MODE == 'headed' ? '--headed' : ''
-          powershell "npm run ${suite} -- ${browserFlag} ${modeFlag}"
-        }
-      }
-    }
-  }
-  post {
-    always {
-      archiveArtifacts artifacts: 'reports/**,allure-results/**', allowEmptyArchive: true
-      allure includeProperties: false, results: [[path: 'allure-results']]
-      publishHTML([
-        allowMissing: true,
-        alwaysLinkToLastBuild: true,
-        keepAll: true,
-        reportDir: 'reports',
-        reportFiles: 'index.html',
-        reportName: 'Playwright HTML Report'
-      ])
-      emailext(
-        subject: "Jenkins Build: ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
-        body: """
-            <h2>Playwright Test Execution Report</h2>
-            <p><b>Job:</b> ${env.JOB_NAME}</p>
-            <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
-            <p><b>Status:</b> ${currentBuild.currentResult}</p>
-            <p><b>Test Suite:</b> ${params.TEST_SUITE}</p>
-            <p><b>Browser:</b> ${params.BROWSER}</p>
-            <p>
-              <a href="${env.BUILD_URL}">Open Jenkins Build</a> |
-              <a href="${env.BUILD_URL}Playwright_20HTML_20Report">Open Playwright HTML Report</a>
-            </p>
-        """,
-        to: "email-mmt63788@gmail.com",
-        mimeType: "text/html"
-      )
-    }
-    success {
-      script {
-        powershell 'Remove-Item -Recurse -Force allure-results'
-      }
-    }
-  }
-}
-
-
-```
+Use the maintained [Jenkinsfile](../Jenkinsfile) rather than a duplicated pipeline example. It supports the current `test:e2e`, `test:api`, and `test:web` scripts.
 
 ### `Jenkinsfile (Mac OS)`
 
@@ -832,13 +638,9 @@ pipeline {
     choice(
       name: 'TEST_SUITE',
       choices: [
-        'test:master',
-        'test:sanity',
-        'test:regression',
         'test:e2e',
         'test:api',
-        'test:web',
-        'test:datadriven'
+        'test:web'
       ],
       description: 'Select the test suite to run'
     )
@@ -898,10 +700,21 @@ pipeline {
       steps {
         script {
           def suite = params.TEST_SUITE
-          def browserFlag = "--project=${params.BROWSER}"
-          def modeFlag = params.MODE == 'headed' ? '--headed' : ''
-
-          sh "npm run ${suite} -- ${browserFlag} ${modeFlag}"
+          def testArgs = []
+          if (suite != 'test:api') {
+            testArgs << "--project=${params.BROWSER}"
+            if (suite == 'test:e2e') {
+              testArgs << '--project=api'
+            }
+            if (params.MODE == 'headed') {
+              testArgs << '--headed'
+            }
+          }
+          def command = "npm run ${suite}"
+          if (testArgs) {
+            command += " -- ${testArgs.join(' ')}"
+          }
+          sh command
         }
       }
     }

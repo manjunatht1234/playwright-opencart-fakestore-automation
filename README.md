@@ -247,20 +247,11 @@ Tests are organized using Playwright's tag system (`@tag-name` in test titles). 
 
 | Tag | npm Script | Description |
 | --- | --- | --- |
-| `@master` | `npm run test:master` | All currently tagged UI and API tests |
-| `@sanity` | `npm run test:sanity` | Smoke tests tagged for sanity |
-| `@regression` | `npm run test:regression` | Regression-tagged tests |
+| `@e2e` | `npm run test:e2e` | All end-to-end UI and API tests |
 | `@web` | `npm run test:web` | OpenCart UI tests |
 | `@api` | `npm run test:api` | FakeStoreAPI tests |
 
-Tests can carry **multiple tags** for flexible execution:
-
-```typescript
-test('User registration test @master @sanity @regression @web', async (...) => { ... });
-test('GET - All Users @master @sanity @api', async (...) => { ... });
-```
-
-The package also defines `test:e2e` and `test:datadriven` scripts, but no current test spec uses those tags. The GitHub Actions workflow defaults to `test:master` and only offers suites with matching tests.
+UI tests run in the selected browser project; API tests use the dedicated `api` project and are not repeated for each browser. GitHub Actions runs only `@web` tests because GitHub-hosted runners receive HTTP 403 responses from FakeStoreAPI.
 
 ---
 
@@ -275,25 +266,15 @@ npx playwright test
 ### Run by Tag (npm scripts)
 
 ```bash
-npm run test:sanity          # Sanity tests only
-npm run test:regression      # Regression tests
 npm run test:web             # Web UI tests
-npm run test:api             # API tests
-npm run test:master          # Master suite
+npm run test:api             # API tests (requires access to FakeStoreAPI)
+npm run test:e2e             # All UI and API tests
 ```
 
-### Run Sanity Tests in Headed Mode
+### Run UI Tests in Headed Mode
 
 ```bash
-npm run test:master:headed
-```
-
-This script filters on `@sanity` and runs headed, despite its `test:master:headed` name.
-
-### Run with Debugging
-
-```bash
-npm run test:sanity:debug    # Opens Playwright Inspector
+npm run test:web -- --headed
 ```
 
 ### Run a Single Test File
@@ -530,7 +511,7 @@ The Allure CLI must be installed separately; it is not included in the project d
 
 ## 🚇 CI/CD with Jenkins
 
-The project includes a **declarative Jenkins pipeline** (`Jenkinsfile`) for Windows build agents and a GitHub Actions workflow (`.github/workflows/playwright.yml`) that runs for pushes and pull requests to `master`. The Actions job uses a Windows x64 self-hosted runner because FakeStoreAPI returns HTTP 403 to the GitHub-hosted runner; register a runner with the `self-hosted`, `windows`, and `x64` labels and keep it online. For safety, fork pull requests are skipped so untrusted code does not run on the self-hosted machine.
+The project includes a **declarative Jenkins pipeline** (`Jenkinsfile`) for Windows build agents and a GitHub Actions workflow (`.github/workflows/playwright.yml`) that runs the UI suite on pushes and pull requests to `master`. GitHub-hosted runners receive HTTP 403 from FakeStoreAPI, so the Actions workflow deliberately runs only tests tagged `@web`. Run API tests with `npm run test:api` on a machine that can access FakeStoreAPI.
 
 ### Pipeline Stages
 
@@ -547,8 +528,8 @@ flowchart LR
 
 | Parameter | Active values | Description |
 | --- | --- | --- |
-| `TEST_SUITE` | `test:master`, `test:sanity`, `test:regression`, `test:api`, `test:web` | Selects matching tagged tests |
-| `BROWSER` | `chromium` | Only configured Playwright project |
+| `TEST_SUITE` | `test:e2e`, `test:api`, `test:web` | Selects matching tagged tests |
+| `BROWSER` | `chromium`, `firefox`, `webkit` | Selects the browser project for UI tests |
 | `MODE` | `headless`, `headed` | Selects browser mode |
 
 ### Post-Build Actions
@@ -557,7 +538,7 @@ flowchart LR
 - ✅ Sends email notifications with build status
 - ✅ Cleans up `allure-results` on success
 
-GitHub Actions uploads `reports/` and `allure-results/` as workflow artifacts. The CI workflows create `.env` from `.env.example`; configure environment-specific values securely before running them.
+GitHub Actions uploads `reports/` and `allure-results/` as workflow artifacts. The Actions workflow sets `WEB_APP_URL` directly and does not create `.env`; local and Jenkins runs can use `.env` for environment-specific settings.
 
 ---
 
