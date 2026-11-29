@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-   "test:api": "playwright test --grep @api"
+    "test:api": "playwright test --grep @api",
     "test:web": "playwright test --grep @web",
     "test:e2e": "playwright test --grep @e2e"
     
