@@ -530,7 +530,7 @@ The Allure CLI must be installed separately; it is not included in the project d
 
 ## 🚇 CI/CD with Jenkins
 
-The project includes a **declarative Jenkins pipeline** (`Jenkinsfile`) for Windows build agents and a GitHub Actions workflow (`.github/workflows/playwright.yml`) that runs for pushes and pull requests to `master`.
+The project includes a **declarative Jenkins pipeline** (`Jenkinsfile`) for Windows build agents and a GitHub Actions workflow (`.github/workflows/playwright.yml`) that runs for pushes and pull requests to `master`. The Actions job uses a Windows x64 self-hosted runner because FakeStoreAPI returns HTTP 403 to the GitHub-hosted runner; register a runner with the `self-hosted`, `windows`, and `x64` labels and keep it online. For safety, fork pull requests are skipped so untrusted code does not run on the self-hosted machine.
 
 ### Pipeline Stages
 

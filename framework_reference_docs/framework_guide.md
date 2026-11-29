@@ -596,6 +596,8 @@ Commit message,Branch,Push result (Successful or Failed or No changes to push)
 
 > **Why this matters:** A GitHub Actions workflow automatically runs your tests, for example on every push or pull request, and stores the resulting reports without anyone needing to run them manually.
 
+This project uses a Windows x64 self-hosted runner because FakeStoreAPI returns HTTP 403 to GitHub-hosted runners. Register a runner in the repository's **Settings → Actions → Runners** page, ensure it has the `self-hosted`, `windows`, and `x64` labels, and keep it online for jobs to run. Since self-hosted runners can execute repository code, fork pull requests are skipped to protect the runner from untrusted changes.
+
 ## `.github\workflows\playwright.yml`
 
 ```text
@@ -637,7 +639,8 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
       - name: 📥 Checkout Repository
