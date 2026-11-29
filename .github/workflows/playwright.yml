@@ -16,7 +16,6 @@ on:
           - test:e2e
           - test:api
           - test:web
-          
         default: "test:e2e"
       browser:
         description: "Select browser"
@@ -63,9 +62,18 @@ jobs:
           $browser = "${{ github.event.inputs.browser || 'chromium' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
           $tag = $suite -replace 'test:', ''
-          $browserFlag = "--project=$browser"
-          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
-          npx playwright test --grep "@$tag" $browserFlag $modeFlag --output=test-results
+
+          $pwArgs = @("playwright", "test", "--grep", "@$tag", "--output=test-results")
+
+          if ($suite -ne "test:api") {
+            $pwArgs += "--project=$browser"
+            if ($mode -eq "headed") {
+              $pwArgs += "--headed"
+            }
+          }
+
+          Write-Host "Running: npx $($pwArgs -join ' ')"
+          npx @pwArgs
         env:
           CI: "1"
 
