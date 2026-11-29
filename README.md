@@ -556,3 +556,17 @@ GitHub Actions uploads `reports/` and `allure-results/` as workflow artifacts. T
 | --- | --- | --- |
 | `RandomDataUtil` | `utils/dataGenerator.ts` | Generate customer data and FakeStoreAPI user payloads with Faker.js |
 | `DataProvider` | `utils/DataReader.ts` | Read JSON data from a file |
+
+## Coding Standards & Best Practices
+
+To maintain consistency, readability, scalability, and maintainability across the automation framework, follow these coding standards:
+
+- **Page Object Model (POM):** Follow the POM design pattern for all UI interactions. Keep page-specific actions and behaviours within their respective page objects.
+- **Test Categorization:** Assign appropriate tags to every test (e.g., `@e2e`, `@ui`, `@api`) to support organized test execution and filtering.
+- **Descriptive Test Cases:** Use meaningful test names that clearly describe the scenario and expected behaviour. Use `test.step()` to organize multi-step test scenarios into logical, readable steps.
+- **Locator Management:** Define and maintain all UI locators within their respective page objects. Avoid declaring or embedding locators directly in test files.
+- **Fixture-Based Dependency Injection:** Use Playwright fixtures to initialize and inject page objects and shared dependencies. Avoid manually instantiating page objects within test files.
+- **JSDoc Documentation:** Add meaningful JSDoc comments to all public methods, documenting their purpose, parameters, and return values where applicable.
+- **Test Validation:** Execute and validate the relevant test scenarios using the project's configured Playwright MCP workflow before submitting code changes.
+
+**Objective:** Ensure the framework follows consistent coding practices and remains reliable, reusable, scalable, and easy to maintain.
