@@ -429,11 +429,10 @@ test("GET - All Users @master @sanity @api", async ({ request }) => {
 | `successful-login.spec.ts` | Validates successful authentication and a non-empty token |
 | `invalid-login.spec.ts` | Validates the invalid-login status and message |
 | `get-all-users.spec.ts` | Validates that the user list is returned |
+| `get-user-by-id.spec.ts` | Validates that the requested user ID is returned |
 | `create-user.spec.ts` | Creates a user and checks the returned ID |
 | `update-user.spec.ts` | Updates the configured user and checks the response |
 | `delete-user.spec.ts` | Deletes the configured user and checks the response |
-
-`GET_USER_BY_ID` is defined in `routers.ts`, but there is no current spec for that route.
 
 ---
 
