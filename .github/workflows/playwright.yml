@@ -16,14 +16,18 @@ on:
           - test:master
           - test:sanity
           - test:regression
+          - test:e2e
           - test:api
           - test:web
-        default: "test:master"
+          - test:datadriven
+        default: "test:e2e"
       browser:
         description: "Select browser"
         type: choice
         options:
           - chromium
+          - firefox
+          - webkit
         default: "chromium"
       mode:
         description: "Run mode"
@@ -36,8 +40,7 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: [self-hosted, windows, x64]
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
 
     steps:
       - name: 📥 Checkout Repository
@@ -59,7 +62,7 @@ jobs:
 
       - name: 🧪 Run Playwright Tests
         run: |
-          $suite = "${{ github.event.inputs.test_suite || 'test:master' }}"
+          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
           $browser = "${{ github.event.inputs.browser || 'chromium' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
           $tag = $suite -replace 'test:', ''
