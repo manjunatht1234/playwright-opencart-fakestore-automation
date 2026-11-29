@@ -9,6 +9,9 @@
 [![Node](https://img.shields.io/badge/Node.js-LTS-339933?logo=node.js)](https://nodejs.org/)
 
 ---
+## Test Cases Documentation ##
+https://docs.google.com/spreadsheets/d/1spIL4JdARNZoIQUqp3ZnnSM2DHIvcJ-NYrZxyRvKwpE/edit?usp=sharing
+
 
 ## 📖 Table of Contents
 
@@ -502,6 +505,8 @@ npx playwright show-report reports
 # Generate and open the Allure report
 allure generate allure-results --clean -o allure-report
 allure open allure-report
+<img width="917" height="502" alt="image" src="https://github.com/user-attachments/assets/12a2b5af-36b0-4389-9ed3-d04b3114cef3" />
+
 ```
 
 The Allure CLI must be installed separately; it is not included in the project dependencies. Jenkins uses its Allure integration to publish results from `allure-results/`.
@@ -531,6 +536,7 @@ flowchart LR
 | `BROWSER` | `chromium`, `firefox`, `webkit` | Selects the browser project for UI tests |
 | `MODE` | `headless`, `headed` | Selects browser mode |
 
+
 ### Post-Build Actions
 
 - ✅ Archives and publishes Playwright HTML and Allure reports
@@ -538,6 +544,8 @@ flowchart LR
 - ✅ Cleans up `allure-results` on success
 
 GitHub Actions uploads `reports/` and `allure-results/` as workflow artifacts. The Actions workflow sets `WEB_APP_URL` directly and does not create `.env`; local and Jenkins runs can use `.env` for environment-specific settings.
+
+<img width="918" height="506" alt="image" src="https://github.com/user-attachments/assets/400422f7-b319-425f-8f07-3d1b39ac093c" />
 
 ---
 
