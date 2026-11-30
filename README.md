@@ -53,7 +53,7 @@ The framework generates Playwright HTML and Allure reports and includes Jenkins 
 - ✅ **Page Object Model (POM)** — Reusable objects for the five automated UI pages
 - ✅ **Custom Test Fixtures** — Type-safe injection of the UI page objects
 - ✅ **UI and API Testing** — OpenCart customer workflows and FakeStoreAPI user operations
-- ✅ **Tag-Based Test Suites** — `@sanity`, `@regression`, `@api`, `@web`, and `@master`
+- ✅ **Tag-Based Test Suites** — `@api`, `@web`, and `@e2e`
 - ✅ **JSON Test Data** — JSON reader utility and login data file
 - ✅ **Random Test Data Generation** — Powered by Faker.js
 - ✅ **Reporting** — Playwright HTML reports are written to `reports/`; Allure results are written to `allure-results/`
@@ -295,7 +295,7 @@ npx playwright test --project=chromium
 ### Run with grep (custom tag filter)
 
 ```bash
-npx playwright test --grep "@sanity"
+npx playwright test --grep "@e2e"
 npx playwright test --grep "@api|@web"    # Multiple tags
 ```
 
@@ -415,7 +415,7 @@ export const Routes = {
 import { test, expect } from "@playwright/test";
 import { Routes } from "../../api/endpoints/routers";
 
-test("GET - All Users @master @sanity @api", async ({ request }) => {
+test("GET - All Users @e2e @api", async ({ request }) => {
   const response = await request.get(`${Routes.BASE_URL}${Routes.GET_ALL_USERS}`);
   expect(response.status()).toBe(200);
 
